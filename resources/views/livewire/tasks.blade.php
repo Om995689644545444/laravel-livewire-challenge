@@ -34,32 +34,49 @@ new class extends Component {
     }
 }; ?>
 
-<div>
-    <h1>Tasks</h1>
+<div class="card">
+    <header class="card__header">
+        <h1 class="card__title">Tasks</h1>
+        <p class="card__subtitle">Add a task, then check it off when it's done.</p>
+    </header>
 
-    <form wire:submit="addTask">
-        <input type="text" wire:model="title" placeholder="What needs to be done?">
-        <button type="submit">Add Task</button>
+    <div class="card__body">
+        <form class="form" wire:submit="addTask">
+            <input
+                type="text"
+                class="form__input"
+                wire:model="title"
+                placeholder="What needs to be done?"
+                autofocus
+            >
+            <button type="submit" class="form__button">Add Task</button>
+        </form>
 
         @error('title')
-            <p style="color: red;">{{ $message }}</p>
+            <p class="error">{{ $message }}</p>
         @enderror
-    </form>
 
-    <ul>
-        @forelse ($tasks as $task)
-            <li wire:key="{{ $task->id }}">
-                <input
-                    type="checkbox"
-                    wire:click="toggle({{ $task->id }})"
-                    @checked($task->completed)
-                >
-                <span style="{{ $task->completed ? 'text-decoration: line-through;' : '' }}">
-                    {{ $task->title }}
-                </span>
-            </li>
-        @empty
-            <li>No tasks yet.</li>
-        @endforelse
-    </ul>
+        <ul class="list">
+            @forelse ($tasks as $task)
+                <li class="task {{ $task->completed ? 'task--done' : '' }}" wire:key="{{ $task->id }}">
+                    <input
+                        type="checkbox"
+                        class="task__checkbox"
+                        wire:click="toggle({{ $task->id }})"
+                        @checked($task->completed)
+                    >
+                    <span class="task__title">{{ $task->title }}</span>
+                </li>
+            @empty
+                <li class="list__empty">No tasks yet — add your first one above.</li>
+            @endforelse
+        </ul>
+    </div>
+
+    @if ($tasks->isNotEmpty())
+        <footer class="card__footer">
+            <span>{{ $tasks->count() }} {{ Str::plural('task', $tasks->count()) }}</span>
+            <span class="badge">{{ $tasks->where('completed', true)->count() }} completed</span>
+        </footer>
+    @endif
 </div>
